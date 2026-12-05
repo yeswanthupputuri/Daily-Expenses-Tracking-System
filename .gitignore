@@ -8,3 +8,5 @@ backend/test-atlas.mjs
 frontend/node_modules/
 frontend/firebase-applet-config.json
 
+frontend/dist/
+backend/dist/
