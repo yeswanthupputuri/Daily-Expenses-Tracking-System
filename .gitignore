@@ -10,3 +10,6 @@ frontend/firebase-applet-config.json
 
 frontend/dist/
 backend/dist/
+
+frontend/.env.local
+frontend/.env.*.local
