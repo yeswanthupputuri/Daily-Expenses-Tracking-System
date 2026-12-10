@@ -119,22 +119,55 @@ export const SettingsModel =
   mongoose.model('Settings', settingsSchema);
 
 // MongoDB connection
+// Reuse the connection promise across requests handled, by the same running Node.js function instance.
+
+let mongoConnectionPromise: Promise<typeof mongoose> | null = null;
+
 export async function initMongoDB(): Promise<void> {
   const uri = process.env.MONGODB_URI;
 
   if (!uri) {
-    throw new Error('MONGODB_URI is missing from backend/.env');
+    throw new Error('MONGODB_URI is missing from environment variables.');
   }
 
-  console.log('[MongoDB] Connecting to Atlas...');
+  // 1. Reuse an already-established connection.
+  if (mongoose.connection.readyState === 1) {
+    return;
+  }
 
-  await mongoose.connect(uri, {
-    serverSelectionTimeoutMS: 10000,
-  });
+  // 2. Allow a fresh connection attempt if disconnected.
+  if (mongoose.connection.readyState === 0) {
+    mongoConnectionPromise = null;
+  }
 
-  console.log(
-    `[MongoDB] Connected to database: ${mongoose.connection.name}`,
-  );
+  // 3. Create a connection only if one is not already being established by another request.
+  if (!mongoConnectionPromise) {
+    console.log('[MongoDB] Connecting to Atlas...');
+
+    mongoConnectionPromise = mongoose
+      .connect(uri, {
+        serverSelectionTimeoutMS: 10000,
+        maxPoolSize: 10,
+      })
+      .then((connection) => {
+        console.log(
+          `[MongoDB] Connected to database: ${connection.connection.name}`,
+        );
+
+        return connection;
+      })
+      .catch((error) => {
+        // Allow a later request to retry after a failed connection.
+        mongoConnectionPromise = null;
+
+        console.error('[MongoDB] Connection failed:', error);
+
+        throw error;
+      });
+  }
+
+  // 4. Concurrent requests await the same connection attempt.
+  await mongoConnectionPromise;
 }
 
 export function getDatabaseStatus() {
