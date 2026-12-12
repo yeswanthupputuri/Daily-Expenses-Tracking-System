@@ -1,7 +1,7 @@
 firebase-blueprint.json
 
 backend/node_modules/
-backend/.env
+
 backend/firebase-service-account.json
 backend/test-atlas.mjs
 
@@ -11,5 +11,9 @@ frontend/firebase-applet-config.json
 frontend/dist/
 backend/dist/
 
+backend/.env
 frontend/.env.local
 frontend/.env.*.local
+
+frontend/.vercel
+
