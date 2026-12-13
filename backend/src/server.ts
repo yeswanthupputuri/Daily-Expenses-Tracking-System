@@ -49,38 +49,98 @@ declare global {
 }
 
 const app = express();
-const PORT = Number(process.env.PORT || 4000);
+
+//const PORT = Number(process.env.PORT || 4000);
 
 app.use(cors({
   origin: process.env.FRONTEND_URL || 'http://localhost:5173',
 }));
 app.use(express.json({ limit: '1mb' }));
 
-// Initialize Firebase Admin using the private service-account file.
+// Reuse initialization across requests handled by this instance.
+let initializationPromise: Promise<void> | null = null;
+
+export function initializeServices(): Promise<void> {
+  if (!initializationPromise) {
+    initializationPromise = (async () => {
+      initFirebaseAdmin();
+
+      await initMongoDB();
+
+      // Redis is optional. The application must still work, when the cache service is unavailable.
+      try {
+        await connectRedis();
+      } catch (error) {
+        console.error(
+          '[Redis] Initial connection failed; using MongoDB without cache.',
+          error,
+        );
+      }
+    })().catch((error) => {
+      // Allow a later request to retry if required initialization fails.
+      initializationPromise = null;
+      throw error;
+    });
+  }
+
+  return initializationPromise;
+}
+
+// Initialize services before any API route handles a request.
+app.use(async (_req, res, next) => {
+  try {
+    await initializeServices();
+    next();
+  } catch (error) {
+    console.error('[Initialization] Service initialization failed:', error);
+
+    res.status(503).json({
+      error: 'Backend services are temporarily unavailable.',
+    });
+  }
+});
+
+// Initialize Firebase Admin using either a private
+// environment variable or a local service-account file.
 function initFirebaseAdmin(): void {
   if (getApps().length > 0) {
     return;
   }
 
-  const serviceAccountPath = process.env.FIREBASE_SERVICE_ACCOUNT_PATH;
+  const encodedServiceAccount =
+    process.env.FIREBASE_SERVICE_ACCOUNT_JSON_BASE64;
 
-  if (!serviceAccountPath) {
+  const serviceAccountPath =
+    process.env.FIREBASE_SERVICE_ACCOUNT_PATH;
+
+  let serviceAccount;
+
+  if (encodedServiceAccount) {
+    const json = Buffer
+      .from(encodedServiceAccount, 'base64')
+      .toString('utf8');
+
+    serviceAccount = JSON.parse(json);
+  } else if (serviceAccountPath) {
+    const resolvedPath = path.resolve(
+      process.cwd(),
+      serviceAccountPath,
+    );
+
+    if (!fs.existsSync(resolvedPath)) {
+      throw new Error(
+        `Firebase service-account file not found: ${resolvedPath}`,
+      );
+    }
+
+    serviceAccount = JSON.parse(
+      fs.readFileSync(resolvedPath, 'utf8'),
+    );
+  } else {
     throw new Error(
-      'FIREBASE_SERVICE_ACCOUNT_PATH is missing from backend/.env',
+      'Firebase service-account configuration is missing.',
     );
   }
-
-  const resolvedPath = path.resolve(process.cwd(), serviceAccountPath);
-
-  if (!fs.existsSync(resolvedPath)) {
-    throw new Error(
-      `Firebase service-account file not found: ${resolvedPath}`,
-    );
-  }
-
-  const serviceAccount = JSON.parse(
-    fs.readFileSync(resolvedPath, 'utf8'),
-  );
 
   initializeApp({
     credential: cert(serviceAccount),
@@ -88,6 +148,7 @@ function initFirebaseAdmin(): void {
 
   console.log('[Firebase Admin] Initialized successfully.');
 }
+
 
 // Verify the Firebase ID token on protected routes.
 const authenticateUser: RequestHandler = async (req, res, next) => {
@@ -351,8 +412,8 @@ async function handleSaveSettings(req: Request, res: express.Response) {
 app.put('/api/settings', handleSaveSettings);
 app.post('/api/settings', handleSaveSettings);
 
-// Start only after both services initialize successfully.
-async function startServer(): Promise<void> {
+export default app;
+/*async function startServer(): Promise<void> {
   initFirebaseAdmin();
   await initMongoDB();
   
@@ -376,3 +437,4 @@ startServer().catch((error) => {
   console.error('[Server Error] Failed to start server:', error);
   process.exit(1);
 });
+*/

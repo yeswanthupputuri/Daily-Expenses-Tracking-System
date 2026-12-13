@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://dailyspend-backend-git-deployment-vercel-yeswanthupputuri.vercel.app/api/:path*"
+    }
+  ]
+}
