@@ -12,7 +12,6 @@ import {
 } from './redis.js';
 
 import { cacheKeys } from './cacheKeys.js';
-
 import dotenv from 'dotenv';
 import cors from 'cors';
 import fs from 'node:fs';
@@ -150,7 +149,7 @@ function initFirebaseAdmin(): void {
 }
 
 
-// Verify the Firebase ID token on protected routes.
+// Verify the Firebase ID token and enforce Gmail/email-verification requirements on all protected routes.
 const authenticateUser: RequestHandler = async (req, res, next) => {
   const authorization = req.headers.authorization;
 
@@ -170,16 +169,41 @@ const authenticateUser: RequestHandler = async (req, res, next) => {
     return;
   }
 
+  let decodedToken;
+
   try {
-    const decodedToken = await getAuth().verifyIdToken(token);
-    req.user = { uid: decodedToken.uid };
-    next();
+    decodedToken = await getAuth().verifyIdToken(token);
   } catch {
     res.status(401).json({
       error: 'Invalid or expired Firebase ID token.',
     });
+    return;
   }
+
+  // Enforce the Gmail-only account policy.
+  const email = decodedToken.email?.trim();
+
+  if (!email || !/^[^@\s]+@gmail\.com$/i.test(email)) {
+    res.status(403).json({
+      error: 'A Gmail account is required.',
+    });
+    return;
+  }
+
+  // Prevent unverified accounts from accessing protected resources.
+  if (decodedToken.email_verified !== true) {
+    res.status(403).json({
+      error: 'Email verification is required.',
+    });
+    return;
+  }
+
+  // Use the Firebase UID as the database identity.
+  req.user = { uid: decodedToken.uid };
+
+  next();
 };
+
 
 // Public health endpoint. Does not expose database credentials.
 app.get('/api/status', (_req, res) => {
@@ -413,28 +437,3 @@ app.put('/api/settings', handleSaveSettings);
 app.post('/api/settings', handleSaveSettings);
 
 export default app;
-/*async function startServer(): Promise<void> {
-  initFirebaseAdmin();
-  await initMongoDB();
-  
-  try {
-    await connectRedis();
-  } catch (error) {
-    console.error(
-      '[Redis] Initial connection failed; using MongoDB without cache.',
-      error,
-    );
-  }
-
-  app.listen(PORT, '0.0.0.0', () => {
-    console.log(
-      `[Express Backend] API running at http://localhost:${PORT}`,
-    );
-  });
-}
-
-startServer().catch((error) => {
-  console.error('[Server Error] Failed to start server:', error);
-  process.exit(1);
-});
-*/
