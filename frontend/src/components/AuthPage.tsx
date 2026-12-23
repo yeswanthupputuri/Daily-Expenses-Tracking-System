@@ -604,13 +604,13 @@ export const AuthPage: React.FC<AuthPageProps> = ({
       <div className="w-full max-w-md space-y-6">
         <div className="text-center space-y-2">
           <div className="inline-flex items-center justify-center w-14 h-14 rounded-3xl bg-[#1e202a] dark:bg-white text-white dark:text-slate-950 font-bold text-2xl shadow-lg mb-2">
-            N
+            P
           </div>
 
           <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
             {mode === 'signin'
-              ? 'Welcome to Northlight'
-              : 'Create your Northlight account'}
+              ? 'Welcome to Pockitry'
+              : 'Create your Pockitry account'}
           </h2>
 
           <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
@@ -793,7 +793,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({
                     required
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder="e.g. Jordan Miller"
+                    placeholder="e.g. MS Dhoni"
                     className="w-full text-xs sm:text-sm font-medium focus:outline-none bg-transparent"
                   />
                 </div>

@@ -203,7 +203,7 @@ export function exportExpensesToPDF(
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(15);
   doc.setTextColor(15, 23, 42); // Slate 900
-  doc.text('NORTHLIGHT', 20, 24.5);
+  doc.text('POCKITRY', 20, 24.5);
 
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(8);
@@ -249,9 +249,6 @@ export function exportExpensesToPDF(
   doc.setTextColor(5, 150, 105); // Emerald 600
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(7);
-  doc.text(`✓ ${totalCount} OF ${totalCount} PAYMENTS VERIFIED (100% RECONCILED)`, 152, 43.5, {
-    align: 'center',
-  });
 
   // =============================================================
   // 3. EXECUTIVE KPI METRIC GRID (4-COLUMN VERIFIED TILES)
@@ -412,7 +409,7 @@ export function exportExpensesToPDF(
   const topMethodName = sortedMethods.length > 0 ? formatPaymentMethod(sortedMethods[0][0]) : 'None';
   const topMethodShare = sortedMethods.length > 0 && totalSpent > 0 ? ((sortedMethods[0][1].total / totalSpent) * 100).toFixed(0) : '0';
 
-  const line1 = `• Total Verified Payments: ${totalCount} reconciled entries   |   • Dominant Channel: ${topMethodName} (${topMethodShare}% volume)   |   • Peak Day: ${peakStr}`;
+  const line1 = `• Total Verified Payments: ${totalCount}  |   • Dominant Channel: ${topMethodName} (${topMethodShare}% volume)   |   • Peak Day: ${peakStr}`;
   const recurringInsight = recurringPayments && recurringPayments.length > 0
     ? `   |   • Fixed Commitments: ${recurringPayments.length} active (${formatCurrency(recurringMonthlySum, currencyCode)}/mo)`
     : '';
@@ -459,7 +456,7 @@ export function exportExpensesToPDF(
   drawSectionHeader(
     '01',
     'Category Spending Breakdown & Distribution',
-    `Aggregated across ${sortedCategories.length} categories · All reconciled`
+    `Aggregated across ${sortedCategories.length} categories`
   );
 
   const categoryTableRows = sortedCategories.map(([catKey, data], idx) => {
@@ -836,13 +833,7 @@ export function exportExpensesToPDF(
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(7);
   doc.setTextColor(5, 150, 105);
-  doc.text('✓ PAYMENT AUDIT VERIFIED', 41, yPos + 9.5, { align: 'center' });
-
-  // Title
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(9);
-  doc.setTextColor(15, 23, 42);
-  doc.text('STATEMENT RECONCILIATION & PAYMENT VERIFICATION CERTIFICATE', 66, yPos + 10);
+  doc.text('PAYMENT AUDIT VERIFIED', 41, yPos + 9.5, { align: 'center' });
 
   // Divider
   doc.setDrawColor(226, 232, 240);
@@ -887,13 +878,6 @@ export function exportExpensesToPDF(
   doc.setTextColor(15, 23, 42);
   doc.text(`${nowStr} at ${generatedTimeStr}`, 146, yPos + 23.5);
 
-  doc.setFont('helvetica', 'bold');
-  doc.setTextColor(71, 85, 105);
-  doc.text('Reconciliation Signoff:', 116, yPos + 28.5);
-  doc.setFont('helvetica', 'normal');
-  doc.setTextColor(5, 150, 105);
-  doc.text('Northlight Automated Ledger Engine (Verified)', 146, yPos + 28.5);
-
   // =============================================================
   // 10. MULTI-PAGE AUDIT TRAIL, RUNNING HEADERS & FOOTERS
   // =============================================================
@@ -910,8 +894,7 @@ export function exportExpensesToPDF(
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(7);
     doc.setTextColor(148, 163, 184); // Slate 400
-    doc.text('Northlight Financial Statement · Private & Confidential · Payment Verification: PASSED', 14, 291.5);
-    doc.text(`Audit Trace: ${auditTraceCode} · Reconciled on ${nowStr}`, 105, 291.5, { align: 'center' });
+    doc.text('Pockitry Financial Statement · Private & Confidential · Payment Verification: PASSED', 14, 291.5);
     doc.text(`Page ${pageNum} of ${totalPages}`, 196, 291.5, { align: 'right' });
 
     // Top minimal running header on subsequent pages
@@ -919,7 +902,7 @@ export function exportExpensesToPDF(
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(7.5);
       doc.setTextColor(71, 85, 105);
-      doc.text(`NORTHLIGHT · ${periodTitle.toUpperCase()} · [${auditTraceCode}]`, 14, 10);
+      doc.text(`POCKITRY· ${periodTitle.toUpperCase()} `, 14, 10);
 
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(7);
@@ -933,6 +916,6 @@ export function exportExpensesToPDF(
   }
 
   // Save the PDF file
-  const fileName = `northlight-${period}-expense-report-${now.toISOString().slice(0, 10)}.pdf`;
+  const fileName = `Pockitry-${period}-expense-report-${now.toISOString().slice(0, 10)}.pdf`;
   doc.save(fileName);
 }

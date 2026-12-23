@@ -86,11 +86,11 @@ export const LiveHeader: React.FC<LiveHeaderProps> = ({
         {/* Brand & Subtitle */}
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-2xl bg-[#1e202a] dark:bg-white text-white dark:text-slate-900 flex items-center justify-center font-bold text-lg shadow-sm shrink-0 transition-colors">
-            N
+            P
           </div>
           <div>
             <h1 className="text-base font-bold text-slate-900 dark:text-white tracking-tight leading-none transition-colors">
-              Northlight
+              Pockitry
             </h1>
             <p className="text-xs text-slate-400 dark:text-slate-400 mt-1 font-normal">
               Daily expense ledger & recurring bills
